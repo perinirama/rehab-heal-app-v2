@@ -1,6 +1,6 @@
 // Keeps a copy of the app itself on the device, so it opens with no internet.
 // It never stores or sends form answers. Change VERSION whenever a file changes.
-const VERSION = 'rh-app-v2-3';
+const VERSION = 'rh-app-v2-5';
 const FILES = ['./', 'index.html', 'app.js', 'style.css', 'cormorant-500.woff2', 'cormorant-500-ext.woff2', 'mulish.woff2', 'mulish-ext.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'logo.png', 'forms.js'];
 
 self.addEventListener('install', (event) => {

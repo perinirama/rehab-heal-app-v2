@@ -44,7 +44,7 @@ window.DEFAULT_FORMS = {
         ] },
         { id: 'metal_where', type: 'text', label: 'Where is the metal implant?', required: true, show: { field: 'conditions', op: 'includes', value: 'metal' } },
         { id: 'prosthesis_where', type: 'text', label: 'Where is the prosthesis?', required: true, show: { field: 'conditions', op: 'includes', value: 'prosthetics' } },
-        { id: 'details', type: 'textarea', label: 'Please give more details', required: true, show: { field: 'conditions', op: 'someExcept', value: 'none' } },
+        { id: 'details', type: 'textarea', label: 'Please give more details', required: false, show: { field: 'conditions', op: 'someExcept', value: 'none' } },
         { id: 'medication', type: 'choice', label: 'Are you taking any medication?', required: true, options: [{ id: 'no', text: 'No' }, { id: 'yes', text: 'Yes' }] },
         { id: 'medication_list', type: 'textarea', label: 'Please list your medication', required: true, show: { field: 'medication', op: 'equals', value: 'yes' } }
       ] },
@@ -74,8 +74,7 @@ window.DEFAULT_FORMS = {
         { id: 'health_consent', type: 'checkbox', label: 'I consent to Rehab & Heal Ltd recording and using my health information to assess and treat me safely, as explained in the privacy policy. I can withdraw this consent at any time by contacting Rehab & Heal.', required: true, locked: true, consent: true },
         { id: 'optional_info', type: 'info', label: 'Optional choices', text: 'You don’t have to agree to these.' },
         { id: 'photo_consent', type: 'checkbox', label: 'You may take and keep photos to track my progress. They won’t be used for marketing.', role: 'photoConsent', consent: true },
-        { id: 'gp_contact', type: 'checkbox', label: 'You may contact my GP about my treatment.', consent: true },
-        { id: 'marketing', type: 'checkbox', label: 'Send me wellbeing tips, news and offers by email. I can unsubscribe at any time.', consent: true }
+        { id: 'gp_contact', type: 'checkbox', label: 'You may contact my GP about my treatment.', consent: true }
       ] },
       { id: 's_sign', title: 'Signature', fields: [
         { id: 'signature', type: 'signature', label: 'Your signature', required: true, locked: true }

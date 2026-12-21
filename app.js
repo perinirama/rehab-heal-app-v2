@@ -5,7 +5,7 @@
    - Finished records are sealed with a public key; reading them needs the private key, which the staff PIN unlocks.
    - Client mode can add records but can't read any. */
 
-const VERSION = '2.1';
+const VERSION = '2.3';
 const DB_NAME = 'rh-app-v2';
 const LS = 'rhv2.';
 const LOCK_AFTER = 3 * 60 * 1000;

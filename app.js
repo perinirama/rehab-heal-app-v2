@@ -5,7 +5,7 @@
    - Finished records are sealed with a public key; reading them needs the private key, which the staff PIN unlocks.
    - Client mode can add records but can't read any. */
 
-const VERSION = '2.3';
+const VERSION = '2.4';
 const DB_NAME = 'rh-app-v2';
 const LS = 'rhv2.';
 const LOCK_AFTER = 3 * 60 * 1000;
@@ -317,10 +317,21 @@ function lockScreen(heading, text, back, after) {
 const lockNow = () => lockScreen('Locked', 'Enter the staff PIN to continue.');
 
 /* ---------- staff home ---------- */
+// Ask the offline helper something and wait up to 3 seconds for its answer.
+function swAsk(msg, fallback) {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw) return Promise.resolve(fallback);
+  return new Promise((resolve) => {
+    const ch = new MessageChannel();
+    const t = setTimeout(() => resolve(fallback), 3000);
+    ch.port1.onmessage = (e) => { clearTimeout(t); resolve(e.data); };
+    sw.postMessage(msg, [ch.port2]);
+  });
+}
 async function health() {
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
-  const cached = 'caches' in window && !!(await caches.match('app.js')) && !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-  return { persisted, cached, installed: installed() };
+  const st = await swAsk('status', { cacheOk: false, backupOk: false });
+  return { persisted, cacheOk: st.cacheOk, backupOk: st.backupOk, installed: installed() };
 }
 async function home() {
   if (!privateKey) return lockNow();
@@ -360,7 +371,8 @@ async function home() {
     el('dl', {},
       el('dt', {}, 'Records'), el('dd', {}, `${count} saved, ${records.length} found on this device`),
       el('dt', {}, 'Opened from the Home Screen'), yes(h.installed, 'Yes', 'No. Use the Home Screen version'),
-      el('dt', {}, 'App stored for offline use'), yes(h.cached, 'Yes', 'Not yet. Stay online, then close and reopen'),
+      el('dt', {}, 'App stored for offline use'), yes(h.cacheOk, 'Yes', h.backupOk ? 'Cleared by the iPad. It will reopen from the backup' : 'Not yet. Stay online, then close and reopen'),
+      el('dt', {}, 'Backup copy of the app'), yes(h.backupOk, 'Yes', 'Not yet. Stay online, then close and reopen'),
       el('dt', {}, 'Protected storage'), yes(h.persisted, 'Granted', 'Not granted'),
       el('dt', {}, 'Version'), el('dd', {}, VERSION)),
     el('h2', {}, 'Start again'), resetControl()]);
@@ -783,7 +795,10 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- start ---------- */
 (async () => {
   try {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.ready.then(() => swAsk('repair', null)).catch(() => {});
+    }
     db = await openDb();
     if (!(await getMeta('setup'))) return setupScreen();
     const mode = await getMeta('mode');
